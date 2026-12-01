@@ -1,5 +1,9 @@
 ## Changelog
 
+### v0.27.6
+#### Changed
+- upgrade to `Cython==3.3.2`
+
 ### v0.27.5
 #### Fixed
 - avoid unnecessary len calls on iterables. This avoids a crash when changing the size of the iterable after the len call.
