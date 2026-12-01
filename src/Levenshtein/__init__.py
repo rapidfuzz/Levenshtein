@@ -18,7 +18,7 @@ from __future__ import annotations
 
 __author__: str = "Max Bachmann"
 __license__: str = "GPL"
-__version__: str = "0.27.5"
+__version__: str = "0.27.6"
 
 import rapidfuzz.distance.Hamming as _Hamming
 import rapidfuzz.distance.Indel as _Indel
@@ -42,23 +42,23 @@ from Levenshtein.levenshtein_cpp import (
 )
 
 __all__ = [
-    "quickmedian",
-    "median",
-    "median_improve",
-    "setmedian",
-    "setratio",
-    "seqratio",
+    "apply_edit",
     "distance",
-    "ratio",
+    "editops",
     "hamming",
+    "inverse",
     "jaro",
     "jaro_winkler",
-    "editops",
-    "opcodes",
     "matching_blocks",
-    "apply_edit",
+    "median",
+    "median_improve",
+    "opcodes",
+    "quickmedian",
+    "ratio",
+    "seqratio",
+    "setmedian",
+    "setratio",
     "subtract_edit",
-    "inverse",
 ]
 
 
