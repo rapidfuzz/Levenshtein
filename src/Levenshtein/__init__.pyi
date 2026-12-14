@@ -14,7 +14,12 @@ _AnyEditops = _EditopsList | _OpcodesList
 
 def inverse(edit_operations: list) -> list: ...
 @overload
-def editops(s1: Sequence[Hashable], s2: Sequence[Hashable]) -> _EditopsList: ...
+def editops(
+    s1: Sequence[Hashable],
+    s2: Sequence[Hashable],
+    *,
+    weights: tuple[int, int, int] = (1, 1, 1),
+) -> _EditopsList: ...
 @overload
 def editops(
     ops: _AnyEditops,
@@ -22,7 +27,12 @@ def editops(
     s2: Sequence[Hashable] | int,
 ) -> _EditopsList: ...
 @overload
-def opcodes(s1: Sequence[Hashable], s2: Sequence[Hashable]) -> _OpcodesList: ...
+def opcodes(
+    s1: Sequence[Hashable],
+    s2: Sequence[Hashable],
+    *,
+    weights: tuple[int, int, int] = (1, 1, 1),
+) -> _OpcodesList: ...
 @overload
 def opcodes(
     ops: _AnyEditops,

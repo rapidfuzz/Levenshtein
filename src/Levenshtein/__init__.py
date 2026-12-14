@@ -311,11 +311,11 @@ if hasattr(_JaroWinkler.similarity, "_RF_Scorer"):
     jaro_winkler._RF_Scorer = _JaroWinkler.similarity._RF_Scorer
 
 
-def editops(*args):
+def editops(*args, weights=(1, 1, 1)):
     """
     Find sequence of edit operations transforming one string to another.
 
-    editops(source_string, destination_string)
+    editops(source_string, destination_string, *, weights=(1, 1, 1))
     editops(edit_operations, source_length, destination_length)
 
     The result is a list of triples (operation, spos, dpos), where
@@ -325,6 +325,9 @@ def editops(*args):
     characters.  In fact the returned list doesn't contain the 'equal',
     but all the related functions accept both lists with and without
     'equal's.
+
+    ``weights`` is a tuple (insertion, deletion, substitution) of operation
+    costs, only used when comparing two strings.
 
     Examples
     --------
@@ -344,20 +347,23 @@ def editops(*args):
 
     # find editops: we were called (s1, s2)
     arg1, arg2 = args
-    return _Levenshtein.editops(arg1, arg2).as_list()
+    return _Levenshtein.editops(arg1, arg2, weights=weights).as_list()
 
 
-def opcodes(*args):
+def opcodes(*args, weights=(1, 1, 1)):
     """
     Find sequence of edit operations transforming one string to another.
 
-    opcodes(source_string, destination_string)
+    opcodes(source_string, destination_string, *, weights=(1, 1, 1))
     opcodes(edit_operations, source_length, destination_length)
 
     The result is a list of 5-tuples with the same meaning as in
     SequenceMatcher's get_opcodes() output.  But since the algorithms
     differ, the actual sequences from Levenshtein and SequenceMatcher
     may differ too.
+
+    ``weights`` is a tuple (insertion, deletion, substitution) of operation
+    costs, only used when comparing two strings.
 
     Examples
     --------
@@ -382,7 +388,7 @@ def opcodes(*args):
 
     # find editops: we were called (s1, s2)
     arg1, arg2 = args
-    return _Levenshtein.opcodes(arg1, arg2).as_list()
+    return _Levenshtein.opcodes(arg1, arg2, weights=weights).as_list()
 
 
 def matching_blocks(edit_operations, source_string, destination_string):
