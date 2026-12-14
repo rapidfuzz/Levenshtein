@@ -1,5 +1,10 @@
 ## Changelog
 
+### v0.28.0
+#### Fixed
+- fix `setmedian` returning a non-optimal string (bad distance cache init and indexing)
+- fix weighted `median` computing the empty string cost as `length + weight` instead of `length * weight`
+
 ### v0.27.6
 #### Changed
 - upgrade to `Cython==3.3.2`

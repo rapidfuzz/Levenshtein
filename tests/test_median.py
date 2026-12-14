@@ -53,3 +53,39 @@ def test_documented():
         )
         == "chees"
     )
+
+
+def _total_distance(candidate, strings, weights):
+    return sum(w * Levenshtein.distance(candidate, s) for s, w in zip(strings, weights))
+
+
+def test_setmedian_is_optimal_regression():
+    """
+    setmedian used to read uninitialised cache entries as distance 255
+    """
+    assert Levenshtein.setmedian(["", "a", "ab"]) == "a"
+
+
+def test_setmedian_optimal_random():
+    import random
+
+    rng = random.Random(0)
+    for _ in range(500):
+        n = rng.randint(1, 7)
+        strings = ["".join(rng.choice("abc") for _ in range(rng.randint(0, 5))) for _ in range(n)]
+        weights = [rng.randint(1, 3) for _ in range(n)]
+        result = Levenshtein.setmedian(strings, weights)
+        assert result in strings
+        best = min(_total_distance(s, strings, weights) for s in strings)
+        assert _total_distance(result, strings, weights) == best
+
+
+def test_median_weights_behave_as_multiplicities():
+    """
+    the empty string cost used `length + weight` instead of `length * weight`
+    """
+    strings = ["b", "cac", "bbabca"]
+    weights = [2, 2, 3]
+    repeated = [s for s, w in zip(strings, weights) for _ in range(w)]
+    assert Levenshtein.median(strings, weights) == "bbabc"
+    assert Levenshtein.median(strings, weights) == Levenshtein.median(repeated)

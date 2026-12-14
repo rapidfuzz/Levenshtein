@@ -175,7 +175,7 @@ static inline std::vector<uint32_t> lev_greedy_median(const std::vector<RF_Strin
     auto mediandist = std::make_unique<double[]>(stoplen + 1);
     mediandist[0] = 0;
     for (size_t i = 0; i < strings.size(); i++)
-        mediandist[0] += strings[i].length + weights[i];
+        mediandist[0] += strings[i].length * weights[i];
 
     /* build up the approximate median string symbol by symbol
      * XXX: we actually exit on break below, but on the same condition */
@@ -482,7 +482,7 @@ static inline std::vector<uint32_t> lev_set_median(const std::vector<RF_String>&
 
     size_t minidx = 0;
     double mindist = std::numeric_limits<double>::max();
-    std::vector<long int> distances(strings.size() * (strings.size() - 1) / 2, 0xff);
+    std::vector<long int> distances(strings.size() * (strings.size() - 1) / 2, -1);
 
     for (size_t i = 0; i < strings.size(); i++) {
         visit(strings[i], [&](auto s1) {
@@ -493,7 +493,7 @@ static inline std::vector<uint32_t> lev_set_median(const std::vector<RF_String>&
             /* below diagonal */
             size_t j = 0;
             for (; j < i && dist < mindist; j++) {
-                size_t dindex = (i - 1) * (i - 2) / 2 + j;
+                size_t dindex = i * (i - 1) / 2 + j;
                 long int d;
                 if (distances[dindex] >= 0)
                     d = distances[dindex];
@@ -506,7 +506,7 @@ static inline std::vector<uint32_t> lev_set_median(const std::vector<RF_String>&
             j++; /* no need to compare item with itself */
             /* above diagonal */
             for (; j < strings.size() && dist < mindist; j++) {
-                size_t dindex = (j - 1) * (j - 2) / 2 + i;
+                size_t dindex = j * (j - 1) / 2 + i;
                 distances[dindex] = visit(strings[j], [&](auto s2) {
                     return scorer.distance(s2);
                 });
