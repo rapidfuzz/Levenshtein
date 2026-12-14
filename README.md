@@ -17,9 +17,9 @@
     <img src="https://img.shields.io/badge/-documentation-blue"
          alt="Documentation">
   </a>
-  <a href="https://github.com/rapidfuzz/Levenshtein/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/rapidfuzz/Levenshtein"
-         alt="GitHub license">
+  <a href="https://github.com/sponsors/maxbachmann">
+    <img src="https://img.shields.io/badge/sponsor-%E2%99%A5-ea4aaa?logo=github-sponsors"
+         alt="Sponsor">
   </a>
 </p>
 
@@ -46,18 +46,9 @@ The documentation for the current version can be found at [https://rapidfuzz.git
 
 ## Support the project
 
-If you are using Levenshtein for your work and feel like giving a bit of your own benefit back to support the project, consider sending us money through GitHub Sponsors or PayPal that we can use to buy us free time for the maintenance of this great library, to fix bugs in the software, review and integrate code contributions, to improve its features and documentation, or to just take a deep breath and have a cup of tea every once in a while. Thank you for your support.
+Levenshtein is maintained in spare time. If it saves you time or runs in your production systems, sponsoring helps pay for bug fixes, reviews, releases and new features.
 
-Support the project through [GitHub Sponsors](https://github.com/sponsors/maxbachmann) or via [PayPal](https://www.paypal.com/donate/?hosted_button_id=VGWQBBD5CTWJU):
+- [GitHub Sponsors](https://github.com/sponsors/maxbachmann) (monthly or one-time)
+- [PayPal](https://www.paypal.com/donate/?hosted_button_id=VGWQBBD5CTWJU)
 
-[![](https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif)](https://www.paypal.com/donate/?hosted_button_id=VGWQBBD5CTWJU).
-
-
-## License
-
-Levenshtein is free software; you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the Free
-Software Foundation; either version 2 of the License, or (at your option)
-any later version.
-
-See the file [LICENSE](https://github.com/rapidfuzz/Levenshtein/blob/main/LICENSE) for the full text of GNU General Public License version 2.
+Companies that depend on Levenshtein are especially welcome to sponsor.
