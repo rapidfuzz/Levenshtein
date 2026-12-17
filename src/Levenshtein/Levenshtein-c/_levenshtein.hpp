@@ -254,7 +254,7 @@ static inline std::vector<uint32_t> lev_greedy_median(const std::vector<RF_Strin
  *
  * string1, len1 are already shortened.
  */
-static inline double finish_distance_computations(const Range<uint32_t*>& string1,
+static inline double finish_distance_computations(const Range<const uint32_t*>& string1,
                                                   const std::vector<RF_String>& strings,
                                                   const std::vector<double>& weights,
                                                   std::vector<std::unique_ptr<size_t[]>>& rows,
