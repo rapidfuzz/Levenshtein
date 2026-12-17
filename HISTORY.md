@@ -1,5 +1,10 @@
 ## Changelog
 
+v0.29.0
+#### Changed
+- update to rapidfuzz-cpp 4.0.0
+- fix build issue for conda-forge
+
 ### v0.28.0
 #### Fixed
 - fix `setmedian` returning a non-optimal string (bad distance cache init and indexing)
