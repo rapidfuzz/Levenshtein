@@ -8,14 +8,14 @@ Before you do, please read the following guidelines.
 ### Got a question or problem?
 
 For questions, please open an issue in the
-[issue tracker](https://github.com/rapidfuzz/rapidfuzz/issues).
+[issue tracker](https://github.com/rapidfuzz/Levenhstein/issues).
 Before doing so, please check the documentation and search existing issues,
 since your question might already be answered there.
 
 ### Found a bug?
 
 If you found a bug in the source code, you can help us by submitting an issue
-to the [issue tracker](https://github.com/rapidfuzz/rapidfuzz/issues)
+to the [issue tracker](https://github.com/rapidfuzz/Levenshtein/issues)
 in our GitHub repository. Even better, you can submit a Pull Request with a fix.
 However, before doing so, please read the [submission guidelines](#submission-guidelines).
 
