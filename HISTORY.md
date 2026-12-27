@@ -1,5 +1,9 @@
 ## Changelog
 
+### Unreleased
+#### Added
+- add android, ios, riscv64, ppc64le, s390x and pyodide wheels
+
 ### v0.28.0
 #### Fixed
 - fix `setmedian` returning a non-optimal string (bad distance cache init and indexing)

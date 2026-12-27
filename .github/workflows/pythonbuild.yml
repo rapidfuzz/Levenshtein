@@ -1,4 +1,4 @@
-name: Build
+name: Full Build
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
   release:
     types:
       - published
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -21,6 +22,8 @@ jobs:
           submodules: 'true'
 
       - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
 
       - name: Install dependencies
         run: |
@@ -58,17 +61,54 @@ jobs:
           name: artifact-sdist
           path: dist/*.tar.gz
 
-  build_wheels_windows:
-    name: Build wheel on ${{ matrix.os }}/auto
+  build_wheels:
+    name: Build wheel for ${{ matrix.os }}
     needs: [build_sdist]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runs-on }}
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, windows-11-arm]
-    env:
-      CIBW_TEST_SKIP: "*-win32"
-      CIBW_BUILD_VERBOSITY: 3
+        include:
+          - os: linux-intel
+            runs-on: ubuntu-latest
+          - os: linux-arm
+            runs-on: ubuntu-24.04-arm
+            # auto does not include 32 bit archs
+            archs: aarch64 armv7l
+          - os: linux-riscv64
+            runs-on: ubuntu-24.04-riscv
+            archs: riscv64
+          - os: linux-s390x
+            runs-on: ubuntu-24.04-s390x
+            archs: s390x
+          - os: linux-ppc64le
+            runs-on: ubuntu-24.04-ppc64le
+            archs: ppc64le
+          - os: windows-intel
+            runs-on: windows-latest
+          - os: windows-arm
+            runs-on: windows-11-arm
+          - os: macos-intel
+            # macos-15-intel is the last x86_64 runner
+            runs-on: macos-15-intel
+          - os: macos-arm
+            # macos-14+ (including latest) are ARM64 runners
+            runs-on: macos-latest
+          - os: android-intel
+            runs-on: ubuntu-latest
+            platform: android
+          - os: android-arm
+            # GitHub Actions doesn't currently support the Android emulator on any ARM
+            # runner. So we build on a non-ARM runner, which will skip the tests.
+            runs-on: ubuntu-latest
+            platform: android
+            archs: arm64_v8a
+          - os: ios
+            runs-on: macos-latest
+            platform: ios
+          - os: pyodide
+            runs-on: ubuntu-latest
+            platform: pyodide
 
     steps:
       - uses: actions/download-artifact@v8
@@ -76,129 +116,55 @@ jobs:
           name: artifact-sdist
           path: dist
 
-      - uses: actions/setup-python@v7
-
       - name: Copy wheel
+        shell: bash
         run: cp dist/*.tar.gz levenshtein.tar.gz
+
+      - uses: IBM/setup-python-pz@6e711c508dba430f3bd579b66e6229e220731d97
+        if: matrix.archs == 'ppc64le' || matrix.archs == 's390x'
+        with:
+          python-version: '3.11'
 
       - name: Build wheels
+        if: matrix.archs != 'ppc64le' && matrix.archs != 's390x' && matrix.archs != 'riscv64'
         uses: pypa/cibuildwheel@v4.4.0
+        env:
+          CIBW_PLATFORM: ${{ matrix.platform || 'auto' }}
+          CIBW_ARCHS: ${{ matrix.archs || 'auto' }}
         with:
           package-dir: levenshtein.tar.gz
           output-dir: wheelhouse
 
-      - name: Upload wheels
-        uses: actions/upload-artifact@v7
+      - name: Build Wheel (ppc64le and s390x)
+        if: matrix.archs == 'ppc64le' || matrix.archs =='s390x'
+        env:
+          CIBW_PLATFORM: linux
+          CIBW_ARCHS: ${{ matrix.archs }}
+        run: |
+          python -m pip install cibuildwheel==4.2.1
+          python -m cibuildwheel --output-dir wheelhouse levenshtein.tar.gz
+
+      # the cibuildwheel action installs itself with hash checking, which fails with the old pip of the system
+      # Python on the riscv64 runner. So install it into a venv with a recent pip instead
+      - name: Build Wheel (riscv64)
+        if: matrix.archs == 'riscv64'
+        env:
+          CIBW_PLATFORM: linux
+          CIBW_ARCHS: riscv64
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cibw"
+          "$RUNNER_TEMP/cibw/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/cibw/bin/python" -m pip install cibuildwheel==4.4.0
+          "$RUNNER_TEMP/cibw/bin/cibuildwheel" --output-dir wheelhouse levenshtein.tar.gz
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: artifact-${{ github.job }}-${{ strategy.job-index }}
+          name: artifact-${{ matrix.os }}-${{ strategy.job-index }}
           path: ./wheelhouse/*.whl
-
-  build_wheels_macos:
-    name: Build wheel on ${{ matrix.os }}/auto
-    needs: [build_sdist]
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-latest]
-    env:
-      CIBW_TEST_SKIP: "pp*-macosx_*"
-      CIBW_BUILD_VERBOSITY: 3
-
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: artifact-sdist
-          path: dist
-
-      - uses: actions/setup-python@v7
-
-      - name: Copy wheel
-        run: cp dist/*.tar.gz levenshtein.tar.gz
-
-      - name: Build wheels
-        uses: pypa/cibuildwheel@v4.4.0
-        with:
-          package-dir: levenshtein.tar.gz
-          output-dir: wheelhouse
-
-      - name: Upload wheels
-        uses: actions/upload-artifact@v7
-        with:
-          name: artifact-${{ github.job }}-${{ strategy.job-index }}
-          path: ./wheelhouse/*.whl
-
-  build_wheels_linux:
-    name: Build wheels on ubuntu-latest/auto
-    needs: [build_sdist]
-    runs-on: ubuntu-latest
-    env:
-      CIBW_TEST_SKIP: "*musllinux_*"
-      CIBW_BUILD_VERBOSITY: 3
-
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: artifact-sdist
-          path: dist
-
-      - uses: actions/setup-python@v7
-
-      - name: Copy wheel
-        run: cp dist/*.tar.gz levenshtein.tar.gz
-
-      - name: Build wheel
-        uses: pypa/cibuildwheel@v4.4.0
-        with:
-          package-dir: levenshtein.tar.gz
-          output-dir: wheelhouse
-
-      - name: Upload wheels
-        uses: actions/upload-artifact@v7
-        with:
-          name: artifact-${{ github.job }}-${{ strategy.job-index }}
-          path: ./wheelhouse/*.whl
-
-  build_wheels_linux_arm:
-    name: Build wheels on ubuntu-24.04-arm/${{matrix.arch}}
-    needs: [build_sdist]
-    runs-on: ubuntu-24.04-arm
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [aarch64, armv7l]
-    env:
-      CIBW_ARCHS_LINUX: ${{matrix.arch}}
-      CIBW_TEST_SKIP: "{*_{aarch64},*musllinux_*}"
-      CIBW_BUILD_VERBOSITY: 3
-
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: artifact-sdist
-          path: dist
-
-      - uses: actions/setup-python@v7
-
-      - name: Copy wheel
-        run: cp dist/*.tar.gz levenshtein.tar.gz
-
-      - name: Build wheel
-        uses: pypa/cibuildwheel@v4.4.0
-        with:
-          package-dir: levenshtein.tar.gz
-          output-dir: wheelhouse
-
-      - name: Upload wheels
-        uses: actions/upload-artifact@v7
-        with:
-          name: artifact-${{ github.job }}-${{ strategy.job-index }}
-          path: ./wheelhouse/*.whl
-
 
   deploy-wheels:
     if: github.event_name == 'release' && github.event.action == 'published'
-    needs: [build_wheels_windows, build_wheels_macos, build_wheels_linux, build_wheels_linux_arm, build_sdist]
+    needs: [build_wheels]
     name: deploy wheels to pypi
     runs-on: ubuntu-latest
     environment: pypi-release
@@ -212,3 +178,5 @@ jobs:
           merge-multiple: true
 
       - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          verbose: true

@@ -41,6 +41,7 @@ Issues = "https://github.com/rapidfuzz/Levenshtein/issues"
 Changelog = "https://github.com/rapidfuzz/Levenshtein/blob/main/HISTORY.md"
 
 [tool.scikit-build]
+minimum-version = "build-system.requires"
 sdist.include = [
   "src/Levenshtein/*.cxx"
 ]
@@ -157,3 +158,20 @@ required-imports = ["from __future__ import annotations"]
 enable = ["pypy"]
 test-requires = ["pytest", "hypothesis==6.155.7"]
 test-command = "pytest {package}/tests"
+
+[tool.cibuildwheel.android]
+# TODO: remove once a rapidfuzz release on PyPI provides wheels for this platform
+test-skip = "*"
+test-sources = ["pyproject.toml", "tests"]
+test-command = "python -m pytest tests"
+
+[tool.cibuildwheel.ios]
+# TODO: remove once a rapidfuzz release on PyPI provides wheels for this platform
+test-skip = "*"
+xbuild-tools = ["cmake", "ninja"]
+test-sources = ["pyproject.toml", "tests"]
+test-command = "python -m pytest tests"
+
+[tool.cibuildwheel.pyodide]
+# TODO: remove once a rapidfuzz release on PyPI provides wheels for this platform
+test-skip = "*"
