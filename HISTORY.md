@@ -1,6 +1,9 @@
 ## Changelog
 
 ### Unreleased
+#### Fixed
+- fix `seqratio` returning wrong results when the sequences share a prefix or contain empty strings
+
 #### Added
 - add android, ios, riscv64, ppc64le, s390x and pyodide wheels
 

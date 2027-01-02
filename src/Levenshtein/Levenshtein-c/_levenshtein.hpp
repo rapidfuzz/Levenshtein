@@ -597,15 +597,17 @@ static inline double lev_edit_seq_distance(const std::vector<RF_String>& strings
         double D = (double)i;
         double x = (double)i + 1.0;
 
-        visit(strings1[i], [&](auto s1) {
+        visit(strings1_start[i], [&](auto s1) {
             /* deduction guides are broken here on msvc */
             rapidfuzz::CachedIndel<typename decltype(s1)::value_type> scorer(s1);
 
             while (p != end) {
-                size_t l = strings1[i].length + strings2_it->length;
+                size_t l = strings1_start[i].length + strings2_it->length;
                 double q;
-                if (l == 0)
+                if (l == 0) {
+                    strings2_it++;
                     q = D;
+                }
                 else {
                     size_t d = visit(*strings2_it, [&](auto s2) {
                         return scorer.distance(s2);
