@@ -2,6 +2,8 @@
 
 ### Unreleased
 #### Fixed
+- fix use-after-free when `median`, `quickmedian`, `median_improve`, `setmedian`, `setratio` or `seqratio`
+  are passed a generator or other iterable, which does not keep its strings alive
 - fix `seqratio` returning wrong results when the sequences share a prefix or contain empty strings
 
 #### Added

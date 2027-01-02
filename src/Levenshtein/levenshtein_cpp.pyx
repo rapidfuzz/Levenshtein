@@ -18,7 +18,7 @@ cdef extern from "_levenshtein.hpp":
     cdef double lev_set_distance(const vector[RF_String]& strings1, const vector[RF_String]& strings2) except +
     cdef double lev_edit_seq_distance(const vector[RF_String]& strings1, const vector[RF_String]& strings2) except +
 
-    ctypedef struct RF_String:
+    cdef cppclass RF_String:
         pass
 
     cdef bool is_valid_string(object)

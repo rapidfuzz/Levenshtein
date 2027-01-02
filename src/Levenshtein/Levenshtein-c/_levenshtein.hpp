@@ -10,6 +10,7 @@
 #include <rapidfuzz/distance/Levenshtein.hpp>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #define PYTHON_VERSION(major, minor, micro) ((major << 24) | (minor << 16) | (micro << 8))
@@ -21,12 +22,50 @@ enum RF_StringType {
     RF_UINT32  /* uint32_t */
 };
 
-typedef struct _RF_String {
-    /* members */
-    RF_StringType kind;
-    void* data;
-    int64_t length;
-} RF_String;
+class RF_String {
+public:
+    RF_StringType kind = RF_UINT8;
+    void* data = nullptr;
+    int64_t length = 0;
+
+    RF_String() = default;
+
+    RF_String(RF_StringType kind_, void* data_, int64_t length_, PyObject* obj_)
+        : kind(kind_), data(data_), length(length_), obj(obj_)
+    {
+        Py_INCREF(obj);
+    }
+
+    RF_String(const RF_String&) = delete;
+    RF_String& operator=(const RF_String&) = delete;
+
+    RF_String(RF_String&& other) noexcept
+    {
+        swap(other);
+    }
+
+    RF_String& operator=(RF_String&& other) noexcept
+    {
+        swap(other);
+        return *this;
+    }
+
+    ~RF_String()
+    {
+        Py_XDECREF(obj);
+    }
+
+private:
+    void swap(RF_String& other) noexcept
+    {
+        std::swap(kind, other.kind);
+        std::swap(data, other.data);
+        std::swap(length, other.length);
+        std::swap(obj, other.obj);
+    }
+
+    PyObject* obj = nullptr;
+};
 
 #define LIST_OF_CASES()                                                                                      \
     X_ENUM(RF_UINT8, uint8_t)                                                                                \
@@ -76,7 +115,7 @@ static inline bool is_valid_string(PyObject* py_str)
 static inline RF_String convert_string(PyObject* py_str)
 {
     if (PyBytes_Check(py_str))
-        return {RF_UINT8, PyBytes_AS_STRING(py_str), static_cast<int64_t>(PyBytes_GET_SIZE(py_str))};
+        return {RF_UINT8, PyBytes_AS_STRING(py_str), static_cast<int64_t>(PyBytes_GET_SIZE(py_str)), py_str};
     else {
         RF_StringType kind;
         switch (PyUnicode_KIND(py_str)) {
@@ -85,7 +124,7 @@ static inline RF_String convert_string(PyObject* py_str)
         default: kind = RF_UINT32; break;
         }
 
-        return {kind, PyUnicode_DATA(py_str), static_cast<int64_t>(PyUnicode_GET_LENGTH(py_str))};
+        return {kind, PyUnicode_DATA(py_str), static_cast<int64_t>(PyUnicode_GET_LENGTH(py_str)), py_str};
     }
 }
 
