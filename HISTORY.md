@@ -1,6 +1,6 @@
 ## Changelog
 
-### Unreleased
+### v0.29.0
 #### Fixed
 - fix use-after-free when `median`, `quickmedian`, `median_improve`, `setmedian`, `setratio` or `seqratio`
   are passed a generator or other iterable, which does not keep its strings alive
